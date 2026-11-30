@@ -498,9 +498,9 @@ class DeliveryAttemptsApi
      * @throws \InvalidArgumentException
      * @return \Convoy\Client\Model\GetDeliveryAttempts200Response|\Convoy\Client\Model\GetProjects400Response|\Convoy\Client\Model\GetProjects400Response|\Convoy\Client\Model\GetProjects400Response
      */
-    public function getDeliveryAttempts($project_id, $event_delivery_id, $paginated = null, $before = null, string $contentType = self::contentTypes['getDeliveryAttempts'][0])
+    public function getDeliveryAttempts($project_id, $event_delivery_id, string $contentType = self::contentTypes['getDeliveryAttempts'][0], $paginated = null, $before = null)
     {
-        list($response) = $this->getDeliveryAttemptsWithHttpInfo($project_id, $event_delivery_id, $paginated, $before, $contentType);
+        list($response) = $this->getDeliveryAttemptsWithHttpInfo($project_id, $event_delivery_id, $contentType, $paginated, $before);
         return $response;
     }
 
@@ -519,9 +519,9 @@ class DeliveryAttemptsApi
      * @throws \InvalidArgumentException
      * @return array of \Convoy\Client\Model\GetDeliveryAttempts200Response|\Convoy\Client\Model\GetProjects400Response|\Convoy\Client\Model\GetProjects400Response|\Convoy\Client\Model\GetProjects400Response, HTTP status code, HTTP response headers (array of strings)
      */
-    public function getDeliveryAttemptsWithHttpInfo($project_id, $event_delivery_id, $paginated = null, $before = null, string $contentType = self::contentTypes['getDeliveryAttempts'][0])
+    public function getDeliveryAttemptsWithHttpInfo($project_id, $event_delivery_id, string $contentType = self::contentTypes['getDeliveryAttempts'][0], $paginated = null, $before = null)
     {
-        $request = $this->getDeliveryAttemptsRequest($project_id, $event_delivery_id, $paginated, $before, $contentType);
+        $request = $this->getDeliveryAttemptsRequest($project_id, $event_delivery_id, $contentType, $paginated, $before);
 
         try {
             $options = $this->createHttpClientOption();
@@ -648,9 +648,9 @@ class DeliveryAttemptsApi
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function getDeliveryAttemptsAsync($project_id, $event_delivery_id, $paginated = null, $before = null, string $contentType = self::contentTypes['getDeliveryAttempts'][0])
+    public function getDeliveryAttemptsAsync($project_id, $event_delivery_id, string $contentType = self::contentTypes['getDeliveryAttempts'][0], $paginated = null, $before = null)
     {
-        return $this->getDeliveryAttemptsAsyncWithHttpInfo($project_id, $event_delivery_id, $paginated, $before, $contentType)
+        return $this->getDeliveryAttemptsAsyncWithHttpInfo($project_id, $event_delivery_id, $contentType, $paginated, $before)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -672,10 +672,10 @@ class DeliveryAttemptsApi
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function getDeliveryAttemptsAsyncWithHttpInfo($project_id, $event_delivery_id, $paginated = null, $before = null, string $contentType = self::contentTypes['getDeliveryAttempts'][0])
+    public function getDeliveryAttemptsAsyncWithHttpInfo($project_id, $event_delivery_id, string $contentType = self::contentTypes['getDeliveryAttempts'][0], $paginated = null, $before = null)
     {
         $returnType = '\Convoy\Client\Model\GetDeliveryAttempts200Response';
-        $request = $this->getDeliveryAttemptsRequest($project_id, $event_delivery_id, $paginated, $before, $contentType);
+        $request = $this->getDeliveryAttemptsRequest($project_id, $event_delivery_id, $contentType, $paginated, $before);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -725,7 +725,7 @@ class DeliveryAttemptsApi
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Psr7\Request
      */
-    public function getDeliveryAttemptsRequest($project_id, $event_delivery_id, $paginated = null, $before = null, string $contentType = self::contentTypes['getDeliveryAttempts'][0])
+    public function getDeliveryAttemptsRequest($project_id, $event_delivery_id, string $contentType = self::contentTypes['getDeliveryAttempts'][0], $paginated = null, $before = null)
     {
 
         // verify the required parameter 'project_id' is set

@@ -1,5 +1,6 @@
 <?php
 
+use Convoy\Client\Api\EventDeliveriesApi;
 use Convoy\Client\Api\EventsApi;
 use Convoy\Client\Configuration;
 use Convoy\Client\Model\DatastoreEvent;
@@ -74,3 +75,29 @@ test('event data inbound keeps all keys', function () {
     expect($data['amount'])->toBe(100);
     expect((array) $data['nested'])->toBe(['customer' => 'cus_123']);
 });
+
+test('legacy batch retry positional arguments remain pagination parameters', function (bool $async) {
+    $captured = [];
+    $stack = HandlerStack::create(new MockHandler([
+        new Response(200, ['Content-Type' => 'application/json'],
+            '{"status":true,"message":"ok","data":null}'),
+    ]));
+    $stack->push(Middleware::history($captured));
+    $config = (new Configuration())->setHost('https://example.test/api')->setAccessToken('test-key');
+    $api = new EventDeliveriesApi(new Client(['handler' => $stack]), $config);
+
+    $arguments = ['proj-1', null, null, null, null, null, null, 'next-123', 25];
+    if ($async) {
+        $api->batchRetryEventDeliveryAsync(...$arguments)->wait();
+    } else {
+        $api->batchRetryEventDelivery(...$arguments);
+    }
+
+    expect($captured)->toHaveCount(1);
+    $request = $captured[0]['request'];
+    parse_str($request->getUri()->getQuery(), $query);
+
+    expect($request->getMethod())->toBe('POST');
+    expect($request->getUri()->getPath())->toBe('/api/v1/projects/proj-1/eventdeliveries/batchretry');
+    expect($query)->toBe(['next_page_cursor' => 'next-123', 'perPage' => '25']);
+})->with([false, true]);

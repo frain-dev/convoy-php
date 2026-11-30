@@ -5,7 +5,7 @@ set -euo pipefail
 # (php), then sync it into src/Client/ without touching the hand-written SDK
 # code (the rest of src/, incl. webhook verify).
 #
-# Requires: java 17+, rsync, curl, yq (mikefarah v4). Run from the repo root.
+# Requires: java 17+, rsync, curl, yq (mikefarah v4), Python 3. Run from the repo root.
 
 SPEC_URL="${SPEC_URL:-https://raw.githubusercontent.com/frain-dev/convoy/main/docs/v3/openapi3.yaml}"
 # Pin so regeneration output is reproducible; bump deliberately.
@@ -55,6 +55,9 @@ java -jar "$GENERATOR_JAR" generate \
   -g php \
   -c .openapi-generator-config.yaml \
   -o "$tmp/gen"
+
+# Keep existing positional calls compatible when the API gains optional filters.
+python3 scripts/preserve-parameter-order.py "$tmp/gen/lib/Api"
 
 # Mirror only the generated namespace. --delete keeps src/Client an exact
 # mirror of generator output; the hand-written src/ code is never touched.
